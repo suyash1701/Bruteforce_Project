@@ -1,0 +1,101 @@
+<!-- templates/upload.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Monitor - Upload</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            backdrop-filter: blur(5px);
+            background: rgba(255,255,255,0.95);
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            transition: transform 0.2s;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(90deg, #5a67d8 0%, #6b46a0 100%);
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            border: none;
+        }
+        .alert {
+            border-radius: 10px;
+        }
+        h2 {
+            color: #4a5568;
+            font-weight: 600;
+        }
+        .form-label {
+            font-weight: 500;
+            color: #2d3748;
+        }
+    </style>
+</head>
+<body class="d-flex align-items-center">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <h2 class="display-6 fw-bold">🛡️ Log Monitoring System</h2>
+                        <p class="text-muted">Brute-Force & Suspicious Activity Detection</p>
+                    </div>
+                    
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+                    
+                    <form method="post" enctype="multipart/form-data">
+                        <div class="mb-4">
+                            <label for="logfile" class="form-label">📁 Upload Log File (.log or .txt)</label>
+                            <input class="form-control form-control-lg" type="file" id="logfile" name="logfile" accept=".log,.txt" required>
+                            <div class="form-text">Supports common log formats (SSHD, Apache, auth.log, etc.)</div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                🔍 Analyze Logs
+                            </button>
+                            <a href="/reset" class="btn btn-secondary btn-sm">Reset</a>
+                        </div>
+                    </form>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="alert alert-info small">
+                        <strong>📋 Features:</strong><br>
+                        • Failed login attempt detection<br>
+                        • Repeated IP identification (brute-force)<br>
+                        • Suspicious username monitoring (admin, root, test...)<br>
+                        • Automatic alert generation<br>
+                        • Risk level assessment (Low/Medium/High)<br>
+                        • CSV & PDF report generation
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
