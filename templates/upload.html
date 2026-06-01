@@ -1,101 +1,201 @@
-<!-- templates/upload.html -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Log Monitor - Upload</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Log Monitor Pro | Upload</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
             min-height: 100vh;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            align-items: center;
+            padding: 2rem 1rem;
         }
-        .card {
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            backdrop-filter: blur(5px);
-            background: rgba(255,255,255,0.95);
+
+        /* Glassmorphic card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(0px);
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            transition: transform 0.2s ease;
         }
-        .btn-primary {
-            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
-            border: none;
-            transition: transform 0.2s;
+
+        .gradient-text {
+            background: linear-gradient(90deg, #2563eb, #7c3aed);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            background: linear-gradient(90deg, #5a67d8 0%, #6b46a0 100%);
+
+        .drop-zone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 1.5rem;
+            background: #f8fafc;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
         }
-        .btn-secondary {
-            background-color: #6c757d;
-            border: none;
+
+        .drop-zone:hover, .drop-zone.drag-over {
+            border-color: #3b82f6;
+            background: #eff6ff;
         }
-        .alert {
-            border-radius: 10px;
-        }
-        h2 {
-            color: #4a5568;
-            font-weight: 600;
-        }
-        .form-label {
+
+        .feature-badge {
+            background: #f1f5f9;
+            border-radius: 40px;
+            padding: 0.4rem 1rem;
+            font-size: 0.8rem;
             font-weight: 500;
-            color: #2d3748;
+            color: #1e293b;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(90deg, #2563eb, #4f46e5);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            border-radius: 60px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.4);
+            background: linear-gradient(90deg, #1d4ed8, #4338ca);
+        }
+
+        .btn-outline-custom {
+            border-radius: 60px;
+            padding: 0.7rem 1.5rem;
+            border: 1px solid #cbd5e1;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        .btn-outline-custom:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out;
         }
     </style>
 </head>
-<body class="d-flex align-items-center">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-8 col-lg-6">
-                <div class="card p-4 p-md-5">
-                    <div class="text-center mb-4">
-                        <h2 class="display-6 fw-bold">🛡️ Log Monitoring System</h2>
-                        <p class="text-muted">Brute-Force & Suspicious Activity Detection</p>
-                    </div>
-                    
-                    {% with messages = get_flashed_messages(with_categories=true) %}
-                        {% if messages %}
-                            {% for category, message in messages %}
-                                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                                    {{ message }}
-                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                                </div>
-                            {% endfor %}
-                        {% endif %}
-                    {% endwith %}
-                    
-                    <form method="post" enctype="multipart/form-data">
-                        <div class="mb-4">
-                            <label for="logfile" class="form-label">📁 Upload Log File (.log or .txt)</label>
-                            <input class="form-control form-control-lg" type="file" id="logfile" name="logfile" accept=".log,.txt" required>
-                            <div class="form-text">Supports common log formats (SSHD, Apache, auth.log, etc.)</div>
+<body>
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="glass-card p-4 p-md-5 fade-in">
+                <div class="text-center mb-4">
+                    <div class="d-flex justify-content-center mb-3">
+                        <div class="bg-light rounded-circle p-3 shadow-sm">
+                            <i class="fas fa-shield-haltered fa-3x gradient-text"></i>
                         </div>
-                        
-                        <div class="d-grid gap-2">
-                            <button type="submit" class="btn btn-primary btn-lg">
-                                🔍 Analyze Logs
-                            </button>
-                            <a href="/reset" class="btn btn-secondary btn-sm">Reset</a>
-                        </div>
-                    </form>
-                    
-                    <hr class="my-4">
-                    
-                    <div class="alert alert-info small">
-                        <strong>📋 Features:</strong><br>
-                        • Failed login attempt detection<br>
-                        • Repeated IP identification (brute-force)<br>
-                        • Suspicious username monitoring (admin, root, test...)<br>
-                        • Automatic alert generation<br>
-                        • Risk level assessment (Low/Medium/High)<br>
-                        • CSV & PDF report generation
                     </div>
+                    <h1 class="display-6 fw-bold">Log Monitor <span class="gradient-text">Pro</span></h1>
+                    <p class="text-muted">Enterprise‑grade brute‑force detection & log analysis</p>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show rounded-4" role="alert">
+                                <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' }} me-2"></i>
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="post" enctype="multipart/form-data" id="uploadForm">
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Upload log file</label>
+                        <div id="dropZone" class="drop-zone">
+                            <i class="fas fa-cloud-upload-alt fa-3x text-secondary mb-3"></i>
+                            <p class="mb-1 fw-medium">Drag & drop your log file here</p>
+                            <p class="text-muted small">or <u class="text-primary">click to browse</u></p>
+                            <input type="file" id="logfile" name="logfile" accept=".log,.txt" class="d-none">
+                            <div id="fileName" class="small text-muted mt-2"></div>
+                        </div>
+                        <div class="form-text mt-2">Supports .log, .txt (Apache, SSHD, auth.log, custom formats)</div>
+                    </div>
+
+                    <div class="d-grid gap-3 d-md-flex justify-content-md-center">
+                        <button type="submit" class="btn btn-primary-custom px-5 py-2">
+                            <i class="fas fa-microchip me-2"></i> Analyze Logs
+                        </button>
+                        <a href="/reset" class="btn btn-outline-custom px-4 py-2">
+                            <i class="fas fa-sync-alt me-2"></i> Reset
+                        </a>
+                    </div>
+                </form>
+
+                <hr class="my-4">
+
+                <div class="row g-2 justify-content-center">
+                    <div class="col-auto"><span class="feature-badge"><i class="fas fa-fingerprint"></i> Failed login detection</span></div>
+                    <div class="col-auto"><span class="feature-badge"><i class="fas fa-network-wired"></i> IP reputation</span></div>
+                    <div class="col-auto"><span class="feature-badge"><i class="fas fa-user-secret"></i> Suspicious usernames</span></div>
+                    <div class="col-auto"><span class="feature-badge"><i class="fas fa-file-pdf"></i> PDF/CSV reports</span></div>
+                </div>
+
+                <div class="text-center mt-4 small text-secondary">
+                    <i class="fas fa-lock me-1"></i> Your data stays local — no external storage
                 </div>
             </div>
         </div>
     </div>
-    
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</div>
+
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('logfile');
+    const fileNameSpan = document.getElementById('fileName');
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('drag-over');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            fileNameSpan.innerText = files[0].name;
+        }
+    });
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files.length) fileNameSpan.innerText = fileInput.files[0].name;
+        else fileNameSpan.innerText = '';
+    });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
